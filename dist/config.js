@@ -21,8 +21,8 @@ export function loadConfig(path) {
     }
     const config = parsed;
     if (config.threshold !== undefined) {
-        if (typeof config.threshold !== "number" || Number.isNaN(config.threshold)) {
-            throw new Error(`Config threshold must be a number: ${path}`);
+        if (!Number.isFinite(config.threshold) || config.threshold < 0) {
+            throw new Error(`Config threshold must be a non-negative number: ${path}`);
         }
     }
     if (config.phrases !== undefined) {
@@ -36,8 +36,8 @@ export function loadConfig(path) {
             if (typeof phrase.phrase !== "string" || phrase.phrase.trim() === "") {
                 throw new Error(`Config phrases[${index}].phrase must be a non-empty string: ${path}`);
             }
-            if (typeof phrase.severity !== "number" || Number.isNaN(phrase.severity)) {
-                throw new Error(`Config phrases[${index}].severity must be a number: ${path}`);
+            if (!Number.isFinite(phrase.severity) || phrase.severity < 0) {
+                throw new Error(`Config phrases[${index}].severity must be a non-negative number: ${path}`);
             }
         }
     }
