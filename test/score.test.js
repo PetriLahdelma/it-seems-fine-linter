@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defaultPhrases } from "../dist/phrases.js";
@@ -36,5 +37,18 @@ assert.equal(configJson.matchCount, 1);
 const missingConfig = run(["--paths", fixture, "--config", path.join(root, "test", "fixtures", "missing.json")]);
 assert.equal(missingConfig.status, 1);
 assert.match(missingConfig.stderr, /Config not found/);
+
+const invalidConfigDir = fs.mkdtempSync(path.join(os.tmpdir(), "it-seems-fine-config-"));
+const negativeThresholdPath = path.join(invalidConfigDir, "negative-threshold.json");
+fs.writeFileSync(negativeThresholdPath, JSON.stringify({ threshold: -1 }));
+const negativeThresholdRun = run(["--paths", fixture, "--config", negativeThresholdPath]);
+assert.equal(negativeThresholdRun.status, 1);
+assert.match(negativeThresholdRun.stderr, /Config threshold must be a non-negative number/);
+
+const negativeSeverityPath = path.join(invalidConfigDir, "negative-severity.json");
+fs.writeFileSync(negativeSeverityPath, JSON.stringify({ phrases: [{ phrase: "ship it", severity: -2 }] }));
+const negativeSeverityRun = run(["--paths", fixture, "--config", negativeSeverityPath]);
+assert.equal(negativeSeverityRun.status, 1);
+assert.match(negativeSeverityRun.stderr, /Config phrases\[0\]\.severity must be a non-negative number/);
 
 console.log("score.test.js ok");
